@@ -1,0 +1,58 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  php-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_DB: rich_test, POSTGRES_USER: rich, POSTGRES_PASSWORD: secret }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U rich -d rich_test"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'mbstring,pgsql,sqlite3,pdo_sqlite,xml,curl,zip,bcmath', coverage: none }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Lock files (reproducible installs)
+        run: |
+          test -f backend/composer.lock || echo "::warning::composer.lock is missing: run the 'Generate lock files' workflow (or scripts/generate-locks.sh) and commit it"
+          test -f frontend/package-lock.json || echo "::warning::package-lock.json is missing: run the 'Generate lock files' workflow (or scripts/generate-locks.sh) and commit it"
+      - name: database/ and tests/ mirrors are in sync
+        run: bash scripts/sync-mirrors.sh --check
+      - run: composer validate --strict
+        working-directory: backend
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: backend
+      - name: PHP syntax check
+        run: find backend/app backend/config database backend/routes tests backend/bootstrap -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Dependency vulnerability audit
+        run: |
+          (cd backend && composer audit)
+          cd frontend
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm audit --omit=dev --audit-level=high
+      - name: "Code style (Laravel Pint - advisory, run vendor/bin/pint to fix)"
+        continue-on-error: true
+        working-directory: backend
+        run: vendor/bin/pint --test
+      - run: cp ../.env.example .env && php artisan key:generate
+        working-directory: backend
+      - run: npm run build
+        working-directory: frontend
+      - run: php artisan test
+        working-directory: backend
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: rich_test
+          DB_USERNAME: rich
+          DB_PASSWORD: secret

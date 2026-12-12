@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('code', '429')
+@section('title_ar', 'محاولات كثيرة')
+@section('text_ar', 'أرسلت طلبات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.')
+@section('title_en', 'Too many requests')
+@section('text_en', 'You sent too many requests. Wait a moment and try again.')

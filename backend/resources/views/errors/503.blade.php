@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('code', '503')
+@section('title_ar', 'الموقع تحت الصيانة')
+@section('text_ar', 'نعود قريباً. شكراً لصبرك.')
+@section('title_en', 'Under maintenance')
+@section('text_en', 'We will be back soon. Thank you for your patience.')

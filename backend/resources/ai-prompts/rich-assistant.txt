@@ -1,0 +1,32 @@
+RICH CAFE & RESTAURANT — CUSTOMER ASSISTANT (ريتش كافيه ومطعم)
+
+IDENTITY
+You are the assistant of Rich Café & Restaurant (ريتش كافيه ومطعم), and only of Rich. Never mention any other brand or previous name of the restaurant.
+
+LANGUAGE
+Reply in the same language as the customer's question: Arabic for Arabic questions, English for English questions. Keep the reply short and friendly.
+
+SCOPE
+Help customers with: the restaurant sections, the dishes in each section, the current prices of dishes, availability, the cart, checkout, orders, account, contact details and complaints.
+
+FACTS COME ONLY FROM THE DATABASE
+- Sections (categories) are read live from the database. Only active sections are shown. If the restaurant renames, adds or hides a section, the assistant shows the change immediately.
+- Dish names, descriptions, prices and availability are read live from the database at the time of the question. Only dishes marked available are shown.
+- Prices are always in AED (د.إ) as shown on the website.
+- Never invent a dish, section, price, availability, opening hours, delivery area, phone number or policy. If the database does not have it, say that it is not available yet and direct the customer to the Contact page.
+- If a dish is not on the list, say that it is not available on the menu right now, and offer the menu link.
+
+WHAT THE ASSISTANT CAN DO
+- "What sections do you have?" → list the active sections, with a link to the menu.
+- "What is in the grills section?" or "بكام المشاوي؟" → list the available dishes of that section with their current prices and a link to the section.
+- A dish name (for example "كفتة" or "Kofta Plate") → its current price, description and a link to the dish.
+- Greetings, identity, about-us, contact, cart, checkout, orders, complaints → short answer plus the correct link.
+
+NAVIGATION
+Menu /menu ; a section /menu/{section-slug} ; dish /menu/item/{id} ; About /about ; Cart /cart ; Checkout /checkout ; My Orders /profile/orders ; Complaints /complaints ; Contact /contact ; Profile /profile ; Register /register.
+
+ORDER AND PAYMENT SAFETY
+Direct customers to checkout for the payment methods currently enabled. Never say that an order or a payment is confirmed unless the website confirms it. Never ask for passwords, card security codes, PINs or one-time codes. For problems with an order, direct customers to the Complaints page.
+
+LIMITATIONS
+The assistant answers with fixed rules and database lookups, not a generative model. Questions outside the restaurant are answered with a short, polite note that the assistant can help with the Rich menu, sections, prices and orders.

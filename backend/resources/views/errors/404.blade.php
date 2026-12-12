@@ -1,0 +1,6 @@
+@extends('errors.layout')
+@section('code', '404')
+@section('title_ar', 'الصفحة غير موجودة')
+@section('text_ar', 'الرابط غير صحيح أو تم نقل الصفحة.')
+@section('title_en', 'Page not found')
+@section('text_en', 'This page could not be found.')
