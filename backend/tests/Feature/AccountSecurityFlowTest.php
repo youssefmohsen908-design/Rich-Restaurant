@@ -66,7 +66,8 @@ class AccountSecurityFlowTest extends TestCase
     {
         config(['verification.resend_key' => null, 'verification.brevo_key' => null, 'verification.demo' => true]);
         $this->post(route('register.store'), $this->form())->assertStatus(503);
-        $this->app->instance('env', 'local');
+        $this->app->detectEnvironment(fn () => 'local');
+        config(['app.env' => 'local']);
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
         $this->post(route('register.store'), $this->form())->assertRedirect(route('register.verify'));
         $this->post(route('register.verify.store'), ['code' => 'anything goes'])->assertRedirect(route('home'));
