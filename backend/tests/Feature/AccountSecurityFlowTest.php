@@ -69,8 +69,9 @@ class AccountSecurityFlowTest extends TestCase
         $this->app->detectEnvironment(fn () => 'local');
         config(['app.env' => 'local']);
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
-        $this->post(route('register.store'), $this->form())->assertRedirect(route('register.verify'));
-        $this->post(route('register.verify.store'), ['code' => 'anything goes'])->assertRedirect(route('home'));
+        $local = ['HTTP_HOST' => 'localhost', 'SERVER_NAME' => 'localhost'];
+        $this->withServerVariables($local)->post('http://localhost' . route('register.store', [], false), $this->form())->assertRedirect(route('register.verify'));
+        $this->withServerVariables($local)->post('http://localhost' . route('register.verify.store', [], false), ['code' => 'anything goes'])->assertRedirect(route('home'));
         $this->assertNull(User::where('email', 'user@example.test')->firstOrFail()->email_verified_at);
         Http::assertNothingSent();
     }
