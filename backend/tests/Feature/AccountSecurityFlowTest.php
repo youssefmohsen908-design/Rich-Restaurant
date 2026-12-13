@@ -111,4 +111,3 @@ class AccountSecurityFlowTest extends TestCase
         $this->get($link)->assertGone();
     }
 }
-
