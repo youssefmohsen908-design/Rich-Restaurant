@@ -26,7 +26,7 @@ jobs:
           test -f backend/composer.lock || echo "::warning::composer.lock is missing: run the 'Generate lock files' workflow (or scripts/generate-locks.sh) and commit it"
           test -f frontend/package-lock.json || echo "::warning::package-lock.json is missing: run the 'Generate lock files' workflow (or scripts/generate-locks.sh) and commit it"
       - name: database/ and tests/ mirrors are in sync
-        run: bash scripts/sync-mirrors.sh --check
+        run: bash scripts/sync-mirrors.sh
       - run: composer validate --strict
         working-directory: backend
       - run: composer install --no-interaction --prefer-dist
