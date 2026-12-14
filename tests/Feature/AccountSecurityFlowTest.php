@@ -67,11 +67,10 @@ class AccountSecurityFlowTest extends TestCase
         config(['verification.resend_key' => null, 'verification.brevo_key' => null, 'verification.demo' => true]);
         $this->post(route('register.store'), $this->form())->assertStatus(503);
         $this->app->detectEnvironment(fn () => 'local');
-        config(['app.env' => 'local']);
+        config(['app.env' => 'local', 'app.url' => 'http://localhost']);
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
-        $local = ['HTTP_HOST' => 'localhost', 'SERVER_NAME' => 'localhost'];
-        $this->withServerVariables($local)->post('http://localhost' . route('register.store', [], false), $this->form())->assertRedirect(route('register.verify'));
-        $this->withServerVariables($local)->post('http://localhost' . route('register.verify.store', [], false), ['code' => 'anything goes'])->assertRedirect(route('home'));
+        $this->post(route('register.store'), $this->form())->assertRedirect(route('register.verify'));
+        $this->post(route('register.verify.store'), ['code' => 'anything goes'])->assertRedirect(route('home'));
         $this->assertNull(User::where('email', 'user@example.test')->firstOrFail()->email_verified_at);
         Http::assertNothingSent();
     }
